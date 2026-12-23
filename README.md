@@ -65,3 +65,7 @@ Run the test suite from the repository root:
 ```bash
 poetry run pytest
 ```
+
+## Documentation
+
+Read the documentation via this [Link](https://musawakiliml.github.io/geoseis/). You can find quick-start guides on using the package, details on implementation, roadmaps, and contributing guidelines.
