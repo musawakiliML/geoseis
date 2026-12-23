@@ -1,7 +1,5 @@
 # GeoSeis
-
-A Python package for exploring seismic waveform datasets and their station metadata. GeoSeis can discover MiniSEED files, summarize waveform records by station and channel, inspect StationXML metadata, and calculate station geometry.
-
+<!-- A Python package for exploring seismic waveform datasets and their station metadata. GeoSeis can discover MiniSEED files, summarize waveform records by station and channel, inspect StationXML metadata, and calculate station geometry. -->
 An open-source Python toolkit for reproducible exploration, quality assessment, processing, event discovery and characterization of continuous seismic data, with particular emphasis on volcanic and geothermal environments.
 
 ## Installation
