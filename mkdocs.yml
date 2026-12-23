@@ -1,0 +1,73 @@
+site_name: GeoSeis
+site_description: Reproducible exploration of seismic waveforms and station metadata
+site_url: https://musawakiliml.github.io/geoseis/
+repo_url: https://github.com/musawakiliML/geoseis
+repo_name: musawakiliML/geoseis
+edit_uri: edit/main/docs/
+docs_dir: docs
+site_dir: site
+strict: true
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - scheme: slate
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - content.action.edit
+    - search.suggest
+    - search.highlight
+  icon:
+    logo: material/waveform
+    repo: fontawesome/brands/github
+  font: false
+plugins:
+  - search
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - toc:
+      permalink: true
+extra_css:
+  - stylesheets/extra.css
+nav:
+  - Home: index.md
+  - Getting started:
+      - Installation: getting-started/installation.md
+      - Configuration: getting-started/configuration.md
+      - Quickstart: getting-started/quick-start.md
+  - User guide:
+      - Waveform inventory: user-guide/waveform-inventory.md
+      - Station summaries and gaps: user-guide/station-summaries.md
+      - StationXML and responses: user-guide/stationxml.md
+      - Station geometry: user-guide/station-geometry.md
+  - API reference:
+      - GeoSeisSettings: reference/settings.md
+      - DatasetInventory: reference/dataset-inventory.md
+      - StationData: reference/station-data.md
+      - ChannelData: reference/channel-data.md
+  - Examples:
+      - Synthetic dataset: examples/synthetic-dataset.md
+      - Lady Knox Geyser: examples/lady-knox.md
+  - Development:
+      - Contributing: development/contributing.md
+      - Testing: development/testing.md
+      - Documentation workflow: development/documentation.md
+      - Roadmap: development/roadmap.md
+  - Release notes: changelog.md

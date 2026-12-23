@@ -1,0 +1,8 @@
+:root {
+  --md-primary-fg-color: #075e58;
+  --md-accent-fg-color: #087f74;
+}
+.md-typeset h1 { font-weight: 650; letter-spacing: -0.035em; }
+.md-typeset h2 { font-weight: 600; letter-spacing: -0.02em; }
+.md-typeset .grid.cards > ul > li { border-radius: .55rem; }
+.md-typeset .admonition { border-radius: .4rem; }
