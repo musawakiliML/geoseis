@@ -6,7 +6,7 @@ GeoSeis is a Python toolkit for exploring seismic waveforms, station metadata an
 
 **Current release: 0.0.1** · MIT licensed · Python 3.11+
 
-[Get started](getting-started/quickstart.md){ .md-button .md-button--primary }
+[Get started](getting-started/quick-start.md){ .md-button .md-button--primary }
 [View on GitHub](https://github.com/musawakiliML/geoseis){ .md-button }
 
 ## What GeoSeis can do today

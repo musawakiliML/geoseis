@@ -51,7 +51,7 @@ nav:
   - Getting started:
       - Installation: getting-started/installation.md
       - Configuration: getting-started/configuration.md
-      - Quickstart: getting-started/quickstart.md
+      - Quickstart: getting-started/quick-start.md
   - User guide:
       - Waveform inventory: user-guide/waveform-inventory.md
       - Station summaries and gaps: user-guide/station-summaries.md

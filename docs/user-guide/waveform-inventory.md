@@ -15,7 +15,7 @@ metadata = inventory.inspect_files_dataframe(files)
 print(metadata.head())
 ```
 
-These examples assume `inventory` is configured as in the [quickstart](../getting-started/quickstart.md).
+These examples assume `inventory` is configured as in the [quickstart](../getting-started/quick-start.md).
 
 ## Metadata schema
 
