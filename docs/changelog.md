@@ -15,3 +15,18 @@ See [PyPI release history](https://pypi.org/project/geoseis/#history).
 ## Unreleased documentation
 
 The documentation baseline describes the v0.0.1 API and its current limitations. No new package functionality is implied by changes to the website.
+
+## Unreleased — v0.1.0
+
+### Added
+
+- Support for discovering `.miniseed`, `.mseed` and
+  `.msd` files by default.
+- Case-insensitive file extension matching.
+- Support for multiple waveform extensions.
+
+### Changed
+
+- Improved waveform file discovery.
+- Added source directory and extension validation.
+- Excluded directories from waveform discovery results.

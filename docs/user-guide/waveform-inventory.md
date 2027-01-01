@@ -2,6 +2,72 @@
 
 A seismic archive often contains many files and multiple trace records per file. GeoSeis provides a consistent starting point for checking what is present.
 
+## Discover Waveform files
+
+!!! note "Updated in Unreleased v0.1.0"
+    These enhancements are available in the development
+    checkout, not in the published v0.0.1 package.
+
+By default, GeoSeis recursively searches the configured
+waveform directory for files with the following extensions:
+
+- `.miniseed`
+- `.mseed`
+- `.msd`
+
+File extension matching is case-insensitive, and the
+returned paths are sorted.
+
+### Default discovery
+
+```python
+files = inventory.find_all_files()
+```
+
+### Discover a specific extension
+
+```python
+files = inventory.find_all_files(".mseed")
+```
+
+The leading dot is optional.
+
+### Discover multiple extensions
+
+```python
+files = inventory.find_all_files(
+    [".miniseed", ".msd"]
+)
+```
+
+### Specify a custom source directory
+
+```python
+from pathlib import Path
+
+files = inventory.find_all_files(
+    source_dir=Path("/path/to/waveforms")
+)
+```
+
+### Error handling
+
+| Exception | Cause |
+| --- | --- |
+| `FileNotFoundError` | Source directory does not exist. |
+| `NotADirectoryError` | Source path is not a directory. |
+| `ValueError` | Empty extension selection. |
+
+If a valid directory contains no matching files, an empty
+list is returned.
+
+### Limitations
+
+File discovery uses filename extensions. It does not
+validate waveform contents or load waveform samples.
+
+## Example code
+
 ```python
 files = inventory.find_all_files()
 # Or, explicitly select a different suffix:
