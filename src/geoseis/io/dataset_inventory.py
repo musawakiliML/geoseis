@@ -385,8 +385,12 @@ class DatasetInventory:
 
         return rows
 
-    def inspect_files_dataframe(self, all_files):
+    def inspect_files_dataframe(self, all_files: Iterable[Path]) -> pd.DataFrame:
         """Inspect all files and generate a dataframe for inspection
+        Combine trace headers into a DataFrame.
+
+        The returned DataFrame has a consistent schema,
+        including when no waveform files are supplied.
 
         Args:
             all_files (_type_): all mseed files
@@ -399,7 +403,21 @@ class DatasetInventory:
         for path in all_files:
             records.extend(self.inspect_file(path))
 
-        inventory_df = pd.DataFrame(records)
+        inventory_df = pd.DataFrame(
+            records,
+            columns=[
+                "file",
+                "network",
+                "station",
+                "channel",
+                "starttime",
+                "endtime",
+                "sampling_rate",
+                "number_of_samples",
+                "duration_time",
+                "encoding",
+            ],
+        )
 
         return inventory_df
 
