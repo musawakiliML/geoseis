@@ -11,8 +11,8 @@ The entry point for waveform discovery, station grouping, StationXML inspection 
 | `get_dir_and_check()` | Validates configured paths exist, logs directory contents and returns settings. Missing paths raise FileNotFoundError. |
 | `find_all_files(file_extension=None, source_dir=None)` | Recursively discovers waveform files. Supports single or multiple suffixes. Defaults to `.miniseed`, `.mseed` and `.msd` with case-insensitive matching. Returns a sorted list of `Path` objects. (Unreleased v0.1.0.) |
 | `read_single_file_and_traces(file)` | Tuple (ObsPy Stream, first Trace). Expects a nonempty indexable collection of paths; uses only item 0. Empty input raises FileNotFoundError. |
-| `inspect_file(file_path)` | List of trace metadata dictionaries. Expects a Path under RAW_DATA_DIR and MiniSEED trace metadata. |
-| `inspect_files_dataframe(all_files)` | pandas DataFrame containing combined metadata rows. |
+| `inspect_file(file_path)` | Returns a list of trace metadata dictionaries using header-only reading. External paths are absolute and encoding may be None. |
+| `inspect_files_dataframe(all_files)` | Combines waveform headers into a pandas DataFrame with consistent columns, including empty datasets. |
 | `inspect_stationXML(folder_path, extension=".xml", all=True, station_name=None)` | List of ObsPy inventories when all=True; one Inventory when all=False and exactly one filename matches. Missing XML or station raises FileNotFoundError; missing name or ambiguity raises ValueError. |
 | `inspect_stations(file_name)` | pandas DataFrame read from a CSV in RAW_DIR. |
 | `inspect_station_geometry(locations)` | Logs pairwise surface distances and azimuths; returns None. |
