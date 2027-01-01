@@ -66,20 +66,61 @@ list is returned.
 File discovery uses filename extensions. It does not
 validate waveform contents or load waveform samples.
 
-## Example code
+## Inspect waveform headers
+
+!!! note "Unreleased in v0.1.0"
+    Metadata inspection uses ObsPy's head-only mode
+    in the development checkout.
+
+GeoSeis inspects waveform metadata without loading
+decoded waveform sample arrays into memory.
 
 ```python
 files = inventory.find_all_files()
-# Or, explicitly select a different suffix:
-mseed_files = inventory.find_all_files(file_extension=".mseed")
 
 if files:
-    stream, first_trace = inventory.read_single_file_and_traces(files)
     rows = inventory.inspect_file(files[0])
+    print(rows)
 
 metadata = inventory.inspect_files_dataframe(files)
 print(metadata.head())
 ```
+
+The following metadata remain accessible:
+
+- Network, station and channel codes
+- Recording start and end times
+- Sampling rate
+- Number of samples
+- Recording duration
+- MiniSEED encoding, when available
+
+Files inside the configured raw data directory use
+relative paths. External files retain absolute paths.
+
+### Reading waveform samples
+
+When actual waveform data are required for plotting or
+signal processing, use:
+
+```python
+if files:
+    stream, trace = inventory.read_single_file_and_traces(
+        files
+    )
+```
+
+Unlike metadata inspection, this operation loads
+waveform samples into memory.
+
+### Limitations
+
+Header-only inspection does not verify individual
+sample values or assess signal quality. It may still
+require substantial disk I/O, depending on the format.
+
+An empty input returns a DataFrame with the expected
+metadata columns.
 
 These examples assume `inventory` is configured as in the [quickstart](../getting-started/quick-start.md).
 
@@ -89,13 +130,13 @@ Each row represents a trace record, not necessarily a unique file.
 
 | Column | Meaning |
 | --- | --- |
-| `file` | Path relative to RAW_DATA_DIR |
+| `file` | Path relative to RAW_DATA_DIR, or absolute path for external files. |
 | `network`, `station`, `channel` | Trace identifiers |
 | `starttime`, `endtime` | ObsPy UTCDateTime values, first and last sample |
 | `sampling_rate` | Samples per second (Hz) |
 | `number_of_samples` | Trace sample count |
 | `duration_time` | Last minus first sample time, in seconds |
-| `encoding` | MiniSEED encoding, when present |
+| `encoding` | MiniSEED encoding when available; otherwise None. |
 
 !!! warning "Current limitations"
     Inspection reads complete waveform data, not just headers. The location code is not recorded. Paths outside RAW_DATA_DIR cannot be relativized by inspect_file(). Non-MiniSEED traces may not have the required MiniSEED metadata. Empty input returns an empty DataFrame without a fixed schema.
