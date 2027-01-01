@@ -339,20 +339,29 @@ class DatasetInventory:
 
         return (stream, trace)
 
-    def inspect_file(self, file_path: Path) -> list:
-        """This Method inspects the file for contents
-        Explore the data to understand its structure and contents.
-        Station and channel information, start and end times, sampling rates,
-        and total samples are key attributes to consider.
+    def inspect_file(self, file_path: Path) -> list[dict[str, Any]]:
+        """Inspect trace headers without decoding waveform samples.
 
         Args:
-            file_path (Path): _description_
+            file_path (Path): Path to the waveform file.
 
         Returns:
-            list: List of files with information
+            A list of metadata dictionaries, one per trace.
+            Paths inside RAW_DATA_DIR are relative; external
+            file paths are absolute.
         """
-
-        stream = read(file_path)
+        
+        # Check if file exists
+        file_path = Path(file_path).resolve()
+        raw_dir = Path(self.settings.RAW_DATA_DIR).resolve()
+        
+        stored_path = (
+            file_path.relative_to(raw_dir)
+            if file_path.is_relative_to(raw_dir)
+            else file_path
+        )
+        
+        stream = read(file_path, headonly=True)
 
         rows = []
 
@@ -361,7 +370,7 @@ class DatasetInventory:
 
             rows.append(
                 {
-                    "file": str(file_path.relative_to(self.settings.RAW_DATA_DIR)),
+                    "file": str(stored_path),
                     "network": stats.network,
                     "station": stats.station,
                     "channel": stats.channel,
@@ -369,8 +378,8 @@ class DatasetInventory:
                     "endtime": stats.endtime,
                     "sampling_rate": stats.sampling_rate,
                     "number_of_samples": stats.npts,
-                    "duration_time": trace.stats.endtime - trace.stats.starttime,
-                    "encoding": getattr(stats.mseed, "encoding", None),
+                    "duration_time": stats.endtime - stats.starttime,
+                    "encoding": stats.get("mseed", {}).get("encoding", None),
                 }
             )
 
