@@ -1,8 +1,8 @@
 # Dataset Inventory Class
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
-from collections.abc import Iterable
 
 import pandas as pd
 from obspy import Stream, read, read_inventory
@@ -252,7 +252,7 @@ class DatasetInventory:
     def find_all_files(
         self,
         file_extension: str | Iterable[str] | None = None,
-        source_dir: Path | None = None
+        source_dir: Path | None = None,
     ) -> list[Path]:
         """Find all dataset files in the selected directory with the given extension.
 
@@ -263,30 +263,22 @@ class DatasetInventory:
 
         Returns:
             list[Path]: Sorted paths to matching files.
-        
+
         Raises:
             ValueError: If no nonempty suffixes are supplied.
             FileNotFoundError: If the source directory does not exist.
             NotADirectoryError: If the source is not a directory.
         """
 
-        root = Path(
-            self.settings.RAW_DATA_DIR
-            if source_dir is None
-            else source_dir
-        )
-        
+        root = Path(self.settings.RAW_DATA_DIR if source_dir is None else source_dir)
+
         # Check root directory existence and type
         if not root.exists():
-            raise FileNotFoundError(
-                f"Source directory does not exist: {root}"
-            )
+            raise FileNotFoundError(f"Source directory does not exist: {root}")
 
         if not root.is_dir():
-            raise NotADirectoryError(
-                f"Source path is not a directory: {root}"
-            )
-        
+            raise NotADirectoryError(f"Source path is not a directory: {root}")
+
         # Check file_extension type and prepare extensions tuple
         if file_extension is None:
             extensions = (".miniseed", ".mseed", ".msd")
@@ -294,30 +286,28 @@ class DatasetInventory:
             extensions = (file_extension,)
         else:
             extensions = tuple(file_extension)
-        
+
         suffixes = {
-            "." + extension.strip().lower().lstrip(".")
-            for extension in extensions
+            "." + extension.strip().lower().lstrip(".") for extension in extensions
         }
 
         if not suffixes or "." in suffixes:
             raise ValueError(
                 "No nonempty suffixes supplied. Please provide valid file extensions."
             )
-        
+
         dataset_files = sorted(
             path
-            for path in root.rglob("key=*")
-            if path.suffix.lower() in suffixes
-            and path.is_file()
+            for path in root.rglob("*")
+            if path.suffix.lower() in suffixes and path.is_file()
         )
-        
+
         logging.info(
             "Found %d waveform files in %s",
             len(dataset_files),
             root,
         )
-        
+
         return dataset_files
 
     def read_single_file_and_traces(self, file) -> tuple:
