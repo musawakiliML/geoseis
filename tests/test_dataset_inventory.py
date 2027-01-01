@@ -299,7 +299,7 @@ class TestDatasetInventory:
         settings = make_settings(tmp_path)
         file_path = settings.RAW_DATA_DIR / "STA1" / "one.mseed"
         monkeypatch.setattr(
-            inventory_module, "read", lambda path: Stream([make_trace()])
+            inventory_module, "read", lambda path, *, headonly: Stream([make_trace()])
         )
 
         rows = DatasetInventory(settings).inspect_file(file_path)
