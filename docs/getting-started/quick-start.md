@@ -36,4 +36,19 @@ print(channels.get_info())
 
 Station summaries represent observed records, not guaranteed uninterrupted recordings.
 
+## MiniSEED Extensions
+
+In the v0.1.0 development checkout, default waveform
+discovery supports `.miniseed`, `.mseed` and `.msd`
+extensions with case-insensitive matching.
+
+To restrict discovery to a specific extension:
+
+```python
+files = inventory.find_all_files(".mseed")
+```
+
+In the published v0.0.1 release, `.mseed` files must
+still be requested explicitly.
+
 Next: [waveform inventory](../user-guide/waveform-inventory.md), [station summaries](../user-guide/station-summaries.md), and [StationXML](../user-guide/stationxml.md).
