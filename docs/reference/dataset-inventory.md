@@ -9,7 +9,7 @@ The entry point for waveform discovery, station grouping, StationXML inspection 
 | Method | Returns / behavior |
 | --- | --- |
 | `get_dir_and_check()` | Validates configured paths exist, logs directory contents and returns settings. Missing paths raise FileNotFoundError. |
-| `find_all_files(file_extension=".miniseed", source_dir=None)` | Sorted list of Path objects matching a suffix recursively. Defaults to RAW_DATA_DIR. |
+| `find_all_files(file_extension=None, source_dir=None)` | Recursively discovers waveform files. Supports single or multiple suffixes. Defaults to `.miniseed`, `.mseed` and `.msd` with case-insensitive matching. Returns a sorted list of `Path` objects. (Unreleased v0.1.0.) |
 | `read_single_file_and_traces(file)` | Tuple (ObsPy Stream, first Trace). Expects a nonempty indexable collection of paths; uses only item 0. Empty input raises FileNotFoundError. |
 | `inspect_file(file_path)` | List of trace metadata dictionaries. Expects a Path under RAW_DATA_DIR and MiniSEED trace metadata. |
 | `inspect_files_dataframe(all_files)` | pandas DataFrame containing combined metadata rows. |

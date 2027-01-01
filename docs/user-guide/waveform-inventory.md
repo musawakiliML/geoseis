@@ -4,7 +4,7 @@ A seismic archive often contains many files and multiple trace records per file.
 
 ## Discover Waveform files
 
-!!! note "Updated in new released v0.0.2"
+!!! note "Updated in new released v0.1.0"
     These enhancements are available in the development
     checkout, not in the published v0.0.1 package.
 
