@@ -30,3 +30,7 @@ The documentation baseline describes the v0.0.1 API and its current limitations.
 - Improved waveform file discovery.
 - Added source directory and extension validation.
 - Excluded directories from waveform discovery results.
+- Improved memory efficiency of waveform inspection using ObsPy's header-only reading mode.
+- Added support for external waveform file paths.
+- Improved handling of missing MiniSEED encoding metadata.
+- Enforced a consistent DataFrame schema for empty waveform inventories.
