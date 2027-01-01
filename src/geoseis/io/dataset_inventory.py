@@ -249,7 +249,9 @@ class DatasetInventory:
         return self.settings
 
     def find_all_files(
-        self, file_extension: str = ".miniseed", source_dir: Path | None = None
+        self,
+        file_extension: str = ".miniseed",
+        source_dir: Path | None = None
     ) -> list[Path]:
         """Find all dataset files in the selected directory with the given extension.
 
@@ -265,14 +267,10 @@ class DatasetInventory:
             source_dir = self.settings.RAW_DATA_DIR
 
         source_dir = Path(source_dir)
-        dataset_files = sorted(source_dir.rglob("*" + file_extension))
-
-        logging.info(
-            f"Found {len(dataset_files)} {file_extension.upper()} files in {source_dir}."
-        )
-
-        for path in dataset_files[:10]:
-            logging.info(path)
+        
+        dataset_files = sorted(
+            source_dir.rglob("*" + file_extension)
+            )
 
         return dataset_files
 
