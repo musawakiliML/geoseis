@@ -9,34 +9,8 @@ from obspy import Stream, read, read_inventory
 from obspy.geodetics import gps2dist_azimuth
 
 from geoseis.configs.configs import GeoSeisSettings, logging
+from geoseis.io.coverage import _group_by_nslc, NSLC_COLUMNS
 
-# Define a Reusable NSLC constants
-
-NSLC_COLUMNS = [
-    "network",
-    "station",
-    "location",
-    "channel",
-]
-
-# Create Grouping helper function based on the NSLC_COLUMNS for station and channel grouping
-def _group_by_nslc(metadata: pd.DataFrame):
-    """Group trace records by complete seismic source identity."""
-    
-    # Check missing columns and raise ValueError if any are missing
-    missing = set(NSLC_COLUMNS) - set(metadata.columns)
-    
-    if missing:
-        raise ValueError(
-            f"Missing NSLC columns in metadata:{sorted(missing)}"
-        )
-    
-    if metadata[NSLC_COLUMNS].isna().any().any():
-        raise ValueError(
-            "NSLC identifiers must not contain missing values"
-        )
-    
-    return metadata.groupby(NSLC_COLUMNS, sort=True)
 
 # Create aggregation helper function based on the NSLC_COLUMNS
 def _aggregate_metadata(
