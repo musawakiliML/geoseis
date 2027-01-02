@@ -1,28 +1,78 @@
 # Station summaries and gaps
 
+!!! note "Unreleased in v0.1.0"
+    Station summaries now group waveform records
+    using full NSLC identity.
+
+## Single-station summaries
+
 ```python
 stations = inventory.build_stations()
-for (network, code), station in stations.items():
-    print(network, code)
-    print(station.get_size())
-    print(station.get_aggregate())
-    print(station.get_coverage())
+
+station = stations[("LK", "LKG04")]
+
+counts = station.get_size()
+summary = station.get_aggregate()
+coverage = station.get_coverage()
+
+print(summary)
 ```
 
-`build_stations()` returns one `StationData` per (network, station). Aggregates report trace-record counts, time extremes, distinct sample rates and summed samples by station and channel.
+The station mapping is keyed by network and station.
+
+Individual summary groups use network, station,
+location and channel.
+
+### Access a specific channel
+
+```python
+summary.loc[("LK", "LKG04", "", "HHZ")]
+```
+
+An empty location code is valid. Missing NSLC
+columns or null identifiers raise ValueError.
+
+## Dataset-wide summaries
+
+```python
+all_counts = station.get_stations_size()
+all_summary = station.get_stations_aggregate()
+all_coverage = station.get_stations_coverage()
+```
+
+Call these methods once on any StationData object
+from the same dataset.
+
+## Understanding the results
+
+| Column | Meaning |
+| --- | --- |
+| `files` | Number of trace records, not distinct paths. |
+| `start` | Earliest sample timestamp. |
+| `end` | Latest sample timestamp. |
+| `sampling_rate` | Distinct recorded sampling rates in Hz. |
+| `total_samples` | Sum of reported trace sample counts. |
+
+Aggregate tables and count Series use a four-level
+NSLC MultiIndex.
+
+Coverage tables store NSLC identifiers as ordinary
+DataFrame columns.
 
 ## Coverage versus availability
 
-A time span is not a measurement of actual availability. A trace starting at 00:00 and another ending at 01:00 may have a gap between them. Overlaps can also inflate sample totals.
+Recording start and end times represent bounding
+intervals. They do not establish uninterrupted recording.
+
+Gaps may occur within those intervals, while overlapping
+records can inflate sample counts.
 
 ```python
-for station in stations.values():
-    station.check_gaps()
+station.check_gaps()
 ```
 
-In v0.0.1, this reads the files associated with each channel, invokes ObsPy's gap/overlap detection and logs the number of returned entries. It returns `None`; the logged number is not a gap duration. Multi-channel or multi-station files may include extra traces because the loaded stream is not explicitly filtered.
-
-!!! warning "Identity and scale"
-    Summaries group by station and channel, not complete NSLC identity. All-station summaries can conflate station codes across networks. The files count represents trace records. Gap checks can be memory intensive.
+The current gap-checking method logs gap and overlap
+counts and returns None. Structured gap and recording
+availability analysis will be introduced separately.
 
 See the [StationData reference](../reference/station-data.md).
