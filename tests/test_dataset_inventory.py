@@ -71,6 +71,7 @@ def make_metadata() -> pd.DataFrame:
                 "file": "STA1/HHZ/one.mseed",
                 "network": "XX",
                 "station": "STA1",
+                "location": "",
                 "channel": "HHZ",
                 "starttime": pd.Timestamp("2026-01-01T00:00:00Z"),
                 "endtime": pd.Timestamp("2026-01-01T00:00:09.9Z"),
@@ -81,6 +82,7 @@ def make_metadata() -> pd.DataFrame:
                 "file": "STA1/HHZ/two.mseed",
                 "network": "XX",
                 "station": "STA1",
+                "location": "",
                 "channel": "HHZ",
                 "starttime": pd.Timestamp("2026-01-01T00:00:10Z"),
                 "endtime": pd.Timestamp("2026-01-01T00:00:19.9Z"),
@@ -91,6 +93,7 @@ def make_metadata() -> pd.DataFrame:
                 "file": "STA1/HHN/one.mseed",
                 "network": "XX",
                 "station": "STA1",
+                "location": "",
                 "channel": "HHN",
                 "starttime": pd.Timestamp("2026-01-01T00:00:00Z"),
                 "endtime": pd.Timestamp("2026-01-01T00:00:09.9Z"),
@@ -101,6 +104,7 @@ def make_metadata() -> pd.DataFrame:
                 "file": "STA2/HHZ/one.mseed",
                 "network": "YY",
                 "station": "STA2",
+                "location": "",
                 "channel": "HHZ",
                 "starttime": pd.Timestamp("2026-01-02T00:00:00Z"),
                 "endtime": pd.Timestamp("2026-01-02T00:00:09.9Z"),
@@ -122,7 +126,10 @@ def make_station(settings: GeoSeisSettings, metadata: pd.DataFrame) -> StationDa
         StationData: StationData Class
     """
 
-    station_rows = metadata.loc[metadata["station"] == "STA1"].copy()
+    station_rows = metadata.loc[
+        (metadata["network"] == "XX")
+        & (metadata["station"] == "STA1")
+         ].copy()
     files = [settings.RAW_DATA_DIR / row for row in station_rows["file"]]
 
     return StationData(
@@ -172,27 +179,37 @@ def make_inventory(station_code: str = "STA1") -> Inventory:
 
 
 class TestStationData:
-    def test_station_summaries_group_by_channel(self, tmp_path):
+    def test_station_summaries_group_by_nslc(self, tmp_path):
         metadata = make_metadata()
         station = make_station(settings=make_settings(tmp_path), metadata=metadata)
 
         sizes = station.get_size()
         aggregate = station.get_aggregate()
         coverage = station.get_coverage()
+        
+        hhz = ("XX", "STA1", "", "HHZ")
+        hhn = ("XX", "STA1", "", "HHN")
 
-        assert sizes.loc[("STA1", "HHZ")] == 2
-        assert sizes.loc[("STA1", "HHN")] == 1
-        assert aggregate.loc[("STA1", "HHZ"), "total_samples"] == 200
-        assert aggregate.loc[("STA1", "HHZ"), "files"] == 2
+        assert sizes.loc[hhz] == 2
+        assert sizes.loc[hhn] == 1
+        
+        assert aggregate.loc[hhz, "total_samples"] == 200
+        assert aggregate.loc[hhz, "files"] == 2
+        
         assert len(coverage) == 2
         assert set(coverage["station"]) == {"STA1"}
 
     def test_all_station_summaries_include_all_metadata(self, tmp_path):
         station = make_station(make_settings(tmp_path), make_metadata())
+        
+        key = ("YY", "STA2", "", "HHZ")
 
-        assert station.get_stations_size().loc[("STA2", "HHZ")] == 1
+        assert station.get_stations_size().loc[key] == 1
+        
         aggregate = station.get_stations_aggregate()
-        assert aggregate.loc[("STA2", "HHZ"), "total_samples"] == 200
+        
+        assert aggregate.loc[key, "total_samples"] == 200
+        
         assert set(station.get_stations_coverage()["station"]) == {"STA1", "STA2"}
 
     def test_check_gaps_reads_only_this_station_files(self, tmp_path, monkeypatch):
@@ -209,7 +226,115 @@ class TestStationData:
 
         assert len(read_paths) == 3
         assert all(path.is_relative_to(settings.RAW_DATA_DIR) for path in read_paths)
+    
+    def test_summaries_distinguish_network_and_location(
+        self, tmp_path
+    ):
+        metadata = make_metadata()
+        extra = metadata.iloc[[0]].copy()
 
+        metadata = pd.concat([
+            metadata,
+            extra.assign(location="00"),
+            extra.assign(network="YY"),
+            extra.assign(
+                sampling_rate=20.0,
+                number_of_samples=200,
+            ),
+        ], ignore_index=True)
+
+        station = make_station(
+            make_settings(tmp_path),
+            metadata,
+        )
+
+        aggregate = station.get_stations_aggregate()
+
+        assert aggregate.index.names == [
+            "network",
+            "station",
+            "location",
+            "channel",
+        ]
+
+        blank = ("XX", "STA1", "", "HHZ")
+        located = ("XX", "STA1", "00", "HHZ")
+        different_network = ("YY", "STA1", "", "HHZ")
+
+        assert aggregate.loc[blank, "files"] == 3
+        assert aggregate.loc[blank, "total_samples"] == 400
+
+        assert set(
+            aggregate.loc[blank, "sampling_rate"]
+        ) == {10.0, 20.0}
+
+        assert aggregate.loc[located, "total_samples"] == 100
+
+        assert (
+            aggregate.loc[different_network, "total_samples"]
+            == 100
+        )
+
+        assert different_network not in station.get_aggregate().index
+        assert len(station.get_stations_size()) == 5
+
+        coverage = station.get_stations_coverage()
+
+        assert list(coverage.columns) == [
+            "network",
+            "station",
+            "location",
+            "channel",
+            "start",
+            "end",
+            "files",
+        ]
+
+        assert len(coverage) == 5
+
+        assert coverage.equals(
+            aggregate[["start", "end", "files"]].reset_index()
+        )
+    def test_empty_station_summaries(self, tmp_path):
+        metadata = make_metadata().iloc[:0]
+
+        station = make_station(
+            make_settings(tmp_path),
+            metadata,
+        )
+
+        assert station.get_size().empty
+        assert station.get_aggregate().empty
+        assert station.get_coverage().empty
+
+        assert station.get_stations_coverage().columns.tolist() == [
+            "network",
+            "station",
+            "location",
+            "channel",
+            "start",
+            "end",
+            "files",
+        ]
+    @pytest.mark.parametrize(
+        "invalid",
+        ["missing_column", "null_location"],
+    )
+    def test_invalid_nslc_metadata(self, tmp_path, invalid):
+        metadata = make_metadata()
+
+        if invalid == "missing_column":
+            metadata = metadata.drop(columns=["location"])
+        else:
+            metadata.loc[0, "location"] = None
+
+        station = make_station(
+            make_settings(tmp_path),
+            metadata,
+        )
+
+        with pytest.raises(ValueError, match="NSLC"):
+            station.get_aggregate()
 
 class TestChannelData:
     def test_get_info_reads_all_inventories(self):
