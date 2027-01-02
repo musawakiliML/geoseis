@@ -9,6 +9,41 @@ vertical = channels.get_info(channel_code="HHZ")
 print(vertical)
 ```
 
+## Compare waveform and StationXML identities
+
+GeoSeis preserves full NSLC identity in both waveform
+and StationXML metadata.
+
+```python
+nslc = ["network", "station", "location", "channel"]
+
+waveforms = inventory.inspect_files_dataframe(
+    inventory.find_all_files()
+)
+
+xml = channels.get_info().rename(
+    columns={"channel_code": "channel"}
+)
+
+waveform_ids = waveforms[nslc].drop_duplicates()
+xml_ids = xml[nslc].drop_duplicates()
+
+comparison = waveform_ids.merge(
+    xml_ids,
+    on=nslc,
+    how="outer",
+    indicator=True,
+)
+
+print(comparison)
+```
+
+The comparison identifies sources present in both
+datasets or only one dataset.
+
+It does not validate instrument response epochs,
+sample rates or calibration.
+
 ## Inspect a particular station
 
 ```python
