@@ -1,20 +1,16 @@
 # Dataset Inventory Class
 from collections.abc import Iterable
 from dataclasses import dataclass
+from math import isfinite
 from pathlib import Path
 from typing import Any
-from math import isfinite
 
 import pandas as pd
 from obspy import read, read_inventory
 from obspy.geodetics import gps2dist_azimuth
 
 from geoseis.configs.configs import GeoSeisSettings, logging
-from geoseis.io.coverage import (
-    NSLC_COLUMNS, 
-    _group_by_nslc,
-    analyze_intervals,
-    )
+from geoseis.io.coverage import NSLC_COLUMNS, _group_by_nslc, analyze_intervals
 
 
 # Create aggregation helper function based on the NSLC_COLUMNS
@@ -51,6 +47,8 @@ def _coverage_metadata(
         )
         .reset_index()
     )
+
+
 @dataclass
 class StationData:
     """Per-station and all-station size, aggregate, coverage, and gap checks.
@@ -121,13 +119,13 @@ class StationData:
         self,
         *,
         tolerance_s: float = 0.0,
-        ) -> pd.DataFrame:
+    ) -> pd.DataFrame:
         """This fucntions checks the gaps available in the traces records
         Gaps in the data can be identified by analyzing the start and end times of each file,
         as well as the sampling rates and total samples.
 
         Raises:
-            ValueError: 
+            ValueError:
 
         Returns:
             _type_: _description_
@@ -136,13 +134,11 @@ class StationData:
         # Check Gaps
         if not isfinite(tolerance_s) or tolerance_s < 0:
             raise ValueError("tolerance_s must be a non-negative finite number.")
-        
+
         events, _ = analyze_intervals(self.metadata)
-        
-        return events.loc[
-            events["duration_s"] > tolerance_s
-        ].reset_index(drop=True)
-    
+
+        return events.loc[events["duration_s"] > tolerance_s].reset_index(drop=True)
+
     def get_availability(self) -> pd.DataFrame:
         """Get the availability of the traces records
 
@@ -151,7 +147,7 @@ class StationData:
         """
         availability, _ = analyze_intervals(self.metadata)
         return availability
-    
+
     def get_stations_availability(self) -> pd.DataFrame:
         """Get the availability of the traces records for all stations
 
@@ -159,7 +155,7 @@ class StationData:
             pd.DataFrame: Availability of the traces records for all stations
         """
         availability, _ = analyze_intervals(self.all_metadata)
-        return availability 
+        return availability
 
 
 @dataclass
