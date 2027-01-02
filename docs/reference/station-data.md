@@ -17,12 +17,24 @@ A dataclass returned by DatasetInventory.build_stations.
 
 | Method | Return |
 | --- | --- |
-| `get_size()` | Series indexed by station/channel, counting records. |
-| `get_aggregate()` | DataFrame indexed by station/channel; columns files, start, end, sampling_rate, total_samples. |
-| `get_coverage()` | DataFrame with station, channel, start, end, files. |
-| `get_stations_size()` | Series of record counts across all_metadata. |
-| `get_stations_aggregate()` | DataFrame of aggregates across all_metadata. |
-| `get_stations_coverage()` | DataFrame with station, channel, starts (plural in v0.0.1), end, files. |
-| `check_gaps()` | None; logs gap/overlap counts. |
+| `get_size()` | NSLC-indexed Series of trace-record counts for one station. |
+| `get_aggregate()` | NSLC-indexed DataFrame containing record counts, timestamps, sampling rates and total samples. |
+| `get_coverage()` | DataFrame containing NSLC, start, end and files. |
+| `get_stations_size()` | NSLC-indexed counts across all stations. |
+| `get_stations_aggregate()` | NSLC-indexed summaries across all stations. |
+| `get_stations_coverage()` | Dataset-wide coverage bounds with the same schema as get_coverage(). |
+| `check_gaps()` | None; logs gap and overlap counts. |
+
+## Migration from v0.0.1
+
+Summary indices now contain four NSLC components
+rather than station and channel alone.
+
+The dataset-wide coverage column `starts` is now
+named `start`.
+
+The `files` column represents trace-record counts.
+
+Recording bounds do not measure actual availability.
 
 Methods aggregate by station/channel, not location or full NSLC identity. Time ranges are bounding intervals and do not measure actual availability. See [station summaries](../user-guide/station-summaries.md).
