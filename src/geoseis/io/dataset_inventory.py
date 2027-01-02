@@ -3,19 +3,22 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from math import isfinite
 
 import pandas as pd
-from obspy import Stream, read, read_inventory
+from obspy import read, read_inventory
 from obspy.geodetics import gps2dist_azimuth
 
 from geoseis.configs.configs import GeoSeisSettings, logging
-from geoseis.io.coverage import _group_by_nslc, NSLC_COLUMNS
+from geoseis.io.coverage import (
+    NSLC_COLUMNS, 
+    _group_by_nslc,
+    analyze_intervals,
+    )
 
 
 # Create aggregation helper function based on the NSLC_COLUMNS
-def _aggregate_metadata(
-    metadata: pd.DataFrame
-) -> pd.DataFrame:
+def _aggregate_metadata(metadata: pd.DataFrame) -> pd.DataFrame:
     """Summarize trace records by seismic source.
 
     Args:
@@ -31,13 +34,14 @@ def _aggregate_metadata(
         sampling_rate=("sampling_rate", "unique"),
         total_samples=("number_of_samples", "sum"),
     )
-    
+
+
 # Create coverage helper function based on the NSLC_COLUMNS
 def _coverage_metadata(
     metadata: pd.DataFrame,
 ) -> pd.DataFrame:
-    """ Return first/last sample bounds and trace counts by NSLC."""
-    
+    """Return first/last sample bounds and trace counts by NSLC."""
+
     return (
         _group_by_nslc(metadata)
         .agg(
@@ -61,7 +65,6 @@ class StationData:
     metadata: pd.DataFrame
     all_metadata: pd.DataFrame
     settings: GeoSeisSettings
-        
 
     def get_size(self) -> pd.Series:
         """Return trace-record counts per station and channel. For Single Station
@@ -76,7 +79,7 @@ class StationData:
 
         Returns:
             pd.DataFrame: Aggregated metadata for each channel
-        """ 
+        """
 
         return _aggregate_metadata(self.metadata)
 
@@ -111,36 +114,52 @@ class StationData:
         Returns:
             pd.DataFrame | pd.Series: Coverage of trace records for all stations
         """
-        
+
         return _coverage_metadata(self.all_metadata)
 
-    def check_gaps(self):
+    def check_gaps(
+        self,
+        *,
+        tolerance_s: float = 0.0,
+        ) -> pd.DataFrame:
         """This fucntions checks the gaps available in the traces records
         Gaps in the data can be identified by analyzing the start and end times of each file,
         as well as the sampling rates and total samples.
 
         Raises:
-            FileNotFoundError: _description_
-            FileNotFoundError: _description_
+            ValueError: 
 
         Returns:
             _type_: _description_
         """
 
         # Check Gaps
+        if not isfinite(tolerance_s) or tolerance_s < 0:
+            raise ValueError("tolerance_s must be a non-negative finite number.")
+        
+        events, _ = analyze_intervals(self.metadata)
+        
+        return events.loc[
+            events["duration_s"] > tolerance_s
+        ].reset_index(drop=True)
+    
+    def get_availability(self) -> pd.DataFrame:
+        """Get the availability of the traces records
 
-        for channel in sorted(self.metadata["channel"].unique()):
-            files = sorted(
-                self.metadata.loc[self.metadata["channel"] == channel, "file"].unique()
-            )
-            stream = Stream()
+        Returns:
+            pd.DataFrame: Availability of the traces records
+        """
+        availability, _ = analyze_intervals(self.metadata)
+        return availability
+    
+    def get_stations_availability(self) -> pd.DataFrame:
+        """Get the availability of the traces records for all stations
 
-            for file in files:
-                stream += read(self.settings.RAW_DATA_DIR / file)
-
-            logging.info("\n%s.%s %s", self.network, self.code, channel)
-            logging.info(stream)
-            logging.info("Gaps: %s", len(stream.get_gaps()))
+        Returns:
+            pd.DataFrame: Availability of the traces records for all stations
+        """
+        availability, _ = analyze_intervals(self.all_metadata)
+        return availability 
 
 
 @dataclass
@@ -360,17 +379,17 @@ class DatasetInventory:
             Paths inside RAW_DATA_DIR are relative; external
             file paths are absolute.
         """
-        
+
         # Check if file exists
         file_path = Path(file_path).resolve()
         raw_dir = Path(self.settings.RAW_DATA_DIR).resolve()
-        
+
         stored_path = (
             file_path.relative_to(raw_dir)
             if file_path.is_relative_to(raw_dir)
             else file_path
         )
-        
+
         stream = read(file_path, headonly=True)
 
         rows = []
