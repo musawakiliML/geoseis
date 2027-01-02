@@ -93,80 +93,52 @@ class StationData:
         """Return trace-record counts per station and channel. For Single Station
 
         Returns:
-            pd.Series: _description_
+            pd.Series: Size of trace records
         """
-        return self.metadata.groupby(["station", "channel"]).size()
+        return _group_by_nslc(self.metadata).size()
 
     def get_aggregate(self) -> pd.DataFrame:
         """Summarize file records, time bounds, rates, and samples by channel. For Single Station
 
         Returns:
-            pd.DataFrame: _description_
-        """
+            pd.DataFrame: Aggregated metadata for each channel
+        """ 
 
-        return self.metadata.groupby(["station", "channel"]).agg(
-            files=("file", "count"),
-            start=("starttime", "min"),
-            end=("endtime", "max"),
-            sampling_rate=("sampling_rate", "unique"),
-            total_samples=("number_of_samples", "sum"),
-        )
+        return _aggregate_metadata(self.metadata)
 
     def get_coverage(self) -> pd.DataFrame:
         """Return start/end bounds and record counts by station and channel. For Single Station
 
 
         Returns:
-            pd.DataFrame: _description_
+            pd.DataFrame: Coverage of trace records
         """
-        return (
-            self.metadata.groupby(["station", "channel"])
-            .agg(
-                start=("starttime", "min"),
-                end=("endtime", "max"),
-                files=("file", "count"),
-            )
-            .reset_index()
-        )
+        return _coverage_metadata(self.metadata)
 
     def get_stations_size(self) -> pd.DataFrame | pd.Series:
         """Get All stations Sizes by channels
 
         Returns:
-            pd.DataFrame | pd.Series: _description_
+            pd.DataFrame | pd.Series: Station Sizes by channels
         """
-        return self.all_metadata.groupby(["station", "channel"]).size()
+        return _group_by_nslc(self.all_metadata).size()
 
     def get_stations_aggregate(self) -> pd.DataFrame | pd.Series:
         """Get All Stations Aggregate based on channels
 
         Returns:
-            pd.DataFrame | pd.Series: _description_
+            pd.DataFrame | pd.Series: Aggregated metadata for each channel
         """
-        return self.all_metadata.groupby(["station", "channel"]).agg(
-            files=("file", "count"),
-            start=("starttime", "min"),
-            end=("endtime", "max"),
-            sampling_rate=("sampling_rate", "unique"),
-            total_samples=("number_of_samples", "sum"),
-        )
+        return _aggregate_metadata(self.all_metadata)
 
     def get_stations_coverage(self) -> pd.DataFrame | pd.Series:
         """Get Station Coverage by channels
 
         Returns:
-            pd.DataFrame | pd.Series: _description_
+            pd.DataFrame | pd.Series: Coverage of trace records for all stations
         """
-        coverage = (
-            self.all_metadata.groupby(["station", "channel"])
-            .agg(
-                starts=("starttime", "min"),
-                end=("endtime", "max"),
-                files=("file", "count"),
-            )
-            .reset_index()
-        )
-        return coverage
+        
+        return _coverage_metadata(self.all_metadata)
 
     def check_gaps(self):
         """This fucntions checks the gaps available in the traces records
