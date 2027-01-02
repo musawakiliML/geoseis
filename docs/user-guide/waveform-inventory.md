@@ -113,7 +113,7 @@ if files:
 Unlike metadata inspection, this operation loads
 waveform samples into memory.
 
-### Limitations
+### Limitations of Inspect Waveform
 
 Header-only inspection does not verify individual
 sample values or assess signal quality. It may still

@@ -14,7 +14,10 @@ Signature: `get_info(source_inventory=None, channel_code=None, response=False)`
 | channel_code | Exact channel code filter such as HHZ; None includes all channels. |
 | response | If true, return the first matching channel response instead of a metadata table. |
 
-Default output: pandas DataFrame with network, station, channel_code, sample_rate (Hz), latitude and longitude (degrees), elevation and depth (metres), azimuth and dip (degrees).
+Default output: pandas DataFrame with network, station, location, channel_code, sample_rate (Hz), latitude and longitude (degrees), elevation and depth (metres), azimuth and dip (degrees).
+
+!!! note "Location Column"
+    The location column can also preserves empty location codes for stations without one.
 
 For response=True, the first matching channel's response is returned (which may be None). If no channel matches, an empty DataFrame is returned. This behavior is not an unambiguous response lookup by full channel identity and epoch.
 
