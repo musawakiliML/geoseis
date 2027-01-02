@@ -57,6 +57,22 @@ def _aggregate_metadata(
         sampling_rate=("sampling_rate", "unique"),
         total_samples=("number_of_samples", "sum"),
     )
+    
+# Create coverage helper function based on the NSLC_COLUMNS
+def _coverage_metadata(
+    metadata: pd.DataFrame,
+) -> pd.DataFrame:
+    """ Return first/last sample bounds and trace counts by NSLC."""
+    
+    return (
+        _group_by_nslc(metadata)
+        .agg(
+            start=("starttime", "min"),
+            end=("endtime", "max"),
+            files=("file", "size"),
+        )
+        .reset_index()
+    )
 @dataclass
 class StationData:
     """Per-station and all-station size, aggregate, coverage, and gap checks.
