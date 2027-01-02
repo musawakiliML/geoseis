@@ -138,9 +138,6 @@ Each row represents a trace record, not necessarily a unique file.
 | `duration_time` | Last minus first sample time, in seconds |
 | `encoding` | MiniSEED encoding when available; otherwise None. |
 
-!!! warning "Current limitations"
-    Inspection reads complete waveform data, not just headers. The location code is not recorded. Paths outside RAW_DATA_DIR cannot be relativized by inspect_file(). Non-MiniSEED traces may not have the required MiniSEED metadata. Empty input returns an empty DataFrame without a fixed schema.
-
 ## Full NSLC identity
 
 !!! note "Unreleased in v0.1.0"

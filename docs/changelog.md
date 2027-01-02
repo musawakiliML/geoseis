@@ -36,3 +36,13 @@ The documentation baseline describes the v0.0.1 API and its current limitations.
 - Added support for external waveform file paths.
 - Improved handling of missing MiniSEED encoding metadata.
 - Enforced a consistent DataFrame schema for empty waveform inventories.
+- Refactored station and dataset-wide summaries
+  to group by full NSLC identity.
+- Centralized aggregation and coverage logic
+  using reusable helper functions.
+- Standardized coverage column names: `starts`
+  is now `start`.
+- Added validation for missing NSLC columns
+  and null identifiers before aggregation.
+- Clarified the distinction between trace-record
+  counts and unique waveform files.
