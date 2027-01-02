@@ -18,6 +18,45 @@ NSLC_COLUMNS = [
     "location",
     "channel",
 ]
+
+# Create Grouping helper function based on the NSLC_COLUMNS for station and channel grouping
+def _group_by_nslc(metadata: pd.DataFrame):
+    """Group trace records by complete seismic source identity."""
+    
+    # Check missing columns and raise ValueError if any are missing
+    missing = set(NSLC_COLUMNS) - set(metadata.columns)
+    
+    if missing:
+        raise ValueError(
+            f"Missing NSLC columns in metadata:{sorted(missing)}"
+        )
+    
+    if metadata[NSLC_COLUMNS].isna().any().any():
+        raise ValueError(
+            "NSLC identifiers must not contain missing values"
+        )
+    
+    return metadata.groupby(NSLC_COLUMNS, sort=True)
+
+# Create aggregation helper function based on the NSLC_COLUMNS
+def _aggregate_metadata(
+    metadata: pd.DataFrame
+) -> pd.DataFrame:
+    """Summarize trace records by seismic source.
+
+    Args:
+        metadata (pd.DataFrame): metadata DataFrame containing trace records with NSLC identifiers.
+
+    Returns:
+        pd.DataFrame: DataFrame with aggregated information for each unique seismic source.
+    """
+    return _group_by_nslc(metadata).agg(
+        files=("file", "size"),
+        start=("starttime", "min"),
+        end=("endtime", "max"),
+        sampling_rate=("sampling_rate", "unique"),
+        total_samples=("number_of_samples", "sum"),
+    )
 @dataclass
 class StationData:
     """Per-station and all-station size, aggregate, coverage, and gap checks.
@@ -32,6 +71,7 @@ class StationData:
     metadata: pd.DataFrame
     all_metadata: pd.DataFrame
     settings: GeoSeisSettings
+        
 
     def get_size(self) -> pd.Series:
         """Return trace-record counts per station and channel. For Single Station
