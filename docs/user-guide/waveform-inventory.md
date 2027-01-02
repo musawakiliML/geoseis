@@ -172,8 +172,9 @@ Multiple waveform records may share the same NSLC
 identity while having different recording intervals.
 
 !!! warning "Current limitations"
-    Station summary methods still group by station
-    and channel. Use full NSLC metadata when
+    Station summaries group by full NSLC. Recording
+    time bounds do not establish continuous recording
+    or sample-level signal quality. Use full NSLC metadata when
     distinguishing seismic sources until those
     methods are updated.
 
