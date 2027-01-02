@@ -10,7 +10,14 @@ from obspy.geodetics import gps2dist_azimuth
 
 from geoseis.configs.configs import GeoSeisSettings, logging
 
+# Define a Reusable NSLC constants
 
+NSLC_COLUMNS = [
+    "network",
+    "station",
+    "location",
+    "channel",
+]
 @dataclass
 class StationData:
     """Per-station and all-station size, aggregate, coverage, and gap checks.
@@ -186,6 +193,7 @@ class ChannelData:
                             channel_data = {
                                 "network": network.code,
                                 "station": station.code,
+                                "location": channel.location_code,
                                 "channel_code": channel.code,
                                 "sample_rate": channel.sample_rate,
                                 "latitude": channel.latitude,
@@ -373,6 +381,7 @@ class DatasetInventory:
                     "file": str(stored_path),
                     "network": stats.network,
                     "station": stats.station,
+                    "location": stats.location,
                     "channel": stats.channel,
                     "starttime": stats.starttime,
                     "endtime": stats.endtime,
@@ -407,9 +416,7 @@ class DatasetInventory:
             records,
             columns=[
                 "file",
-                "network",
-                "station",
-                "channel",
+                *NSLC_COLUMNS,
                 "starttime",
                 "endtime",
                 "sampling_rate",

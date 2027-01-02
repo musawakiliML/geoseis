@@ -244,7 +244,31 @@ class TestChannelData:
         )
 
         assert response is expected_response
+    
+    def test_get_info_preserves_location_codes(self, tmp_path):
+        inv = make_inventory("STA1")
 
+        station = inv[0][0]
+        original = station[0]
+
+        for code in ("00", "10"):
+            channel = original.copy()
+            channel.location_code = code
+            station.channels.append(channel)
+
+        settings = make_settings(tmp_path)
+
+        path = settings.RAW_DIR / "XX.STA1.xml"
+
+        inv.write(str(path), format="STATIONXML")
+
+        channels = DatasetInventory(settings).build_channels()
+
+        info = channels.get_info(channel_code="HHZ")
+
+        assert set(info["location"]) == {"", "00", "10"}
+        assert len(info) == 3
+        assert info["location"].isna().sum() == 0
 
 class TestDatasetInventory:
     def test_init_attribute_proxy_and_string(self, tmp_path):
