@@ -23,12 +23,13 @@ def inspection(tmp_path):
     return DatasetInventory(settings)
 
 
-def make_waveform(channel="HHZ"):
+def make_waveform(channel="HHZ", *, network="XX", location=""):
     return Trace(
         data=np.arange(100, dtype=np.int32),
         header={
-            "network": "XX",
+            "network": network,
             "station": "TEST",
+            "location":location,
             "channel": channel,
             "sampling_rate": 20.0,
             "starttime": UTCDateTime("2026-01-01"),
@@ -104,6 +105,7 @@ def test_empty_inventory_schema(inspection):
         "file",
         "network",
         "station",
+        "location",
         "channel",
         "starttime",
         "endtime",
@@ -112,3 +114,34 @@ def test_empty_inventory_schema(inspection):
         "duration_time",
         "encoding",
     ]
+
+def test_full_nslc_identity(inspection):
+    path = inspection.RAW_DATA_DIR / "nslc.mseed"
+
+    stream = Stream([
+        make_waveform(location=""),
+        make_waveform(location="00"),
+        make_waveform(location="10"),
+        make_waveform(network="YY", location="00"),
+    ])
+
+    stream.write(str(path), format="MSEED")
+
+    metadata = inspection.inspect_files_dataframe([path])
+
+    identities = set(
+        metadata[
+            ["network", "station", "location", "channel"]
+        ].itertuples(index=False, name=None)
+    )
+
+    assert identities == {
+        ("XX", "TEST", "", "HHZ"),
+        ("XX", "TEST", "00", "HHZ"),
+        ("XX", "TEST", "10", "HHZ"),
+        ("YY", "TEST", "00", "HHZ"),
+    }
+
+    assert len(metadata) == 4
+    assert metadata["number_of_samples"].sum() == 400
+    assert metadata["location"].isna().sum() == 0

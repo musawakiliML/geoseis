@@ -113,7 +113,7 @@ if files:
 Unlike metadata inspection, this operation loads
 waveform samples into memory.
 
-### Limitations
+### Limitations of Inspect Waveform
 
 Header-only inspection does not verify individual
 sample values or assess signal quality. It may still
@@ -131,7 +131,7 @@ Each row represents a trace record, not necessarily a unique file.
 | Column | Meaning |
 | --- | --- |
 | `file` | Path relative to RAW_DATA_DIR, or absolute path for external files. |
-| `network`, `station`, `channel` | Trace identifiers |
+| `network`, `station`, `location`, `channel` | Full NSLC trace identity. Location may be an empty string. |
 | `starttime`, `endtime` | ObsPy UTCDateTime values, first and last sample |
 | `sampling_rate` | Samples per second (Hz) |
 | `number_of_samples` | Trace sample count |
@@ -140,5 +140,41 @@ Each row represents a trace record, not necessarily a unique file.
 
 !!! warning "Current limitations"
     Inspection reads complete waveform data, not just headers. The location code is not recorded. Paths outside RAW_DATA_DIR cannot be relativized by inspect_file(). Non-MiniSEED traces may not have the required MiniSEED metadata. Empty input returns an empty DataFrame without a fixed schema.
+
+## Full NSLC identity
+
+!!! note "Unreleased in v0.1.0"
+    Waveform and StationXML metadata now retain
+    all four NSLC components.
+
+NSLC represents Network, Station, Location and Channel.
+
+The location code distinguishes instruments or groups
+of channels within a station. An empty location code
+is valid and is different from "00".
+
+```python
+metadata = inventory.inspect_files_dataframe(
+    inventory.find_all_files()
+)
+
+nslc = ["network", "station", "location", "channel"]
+
+identities = metadata[nslc].drop_duplicates()
+
+print(identities)
+```
+
+For example, `LK.LKG01..HHZ` identifies a channel
+with an empty location code.
+
+Multiple waveform records may share the same NSLC
+identity while having different recording intervals.
+
+!!! warning "Current limitations"
+    Station summary methods still group by station
+    and channel. Use full NSLC metadata when
+    distinguishing seismic sources until those
+    methods are updated.
 
 See [DatasetInventory](../reference/dataset-inventory.md).

@@ -24,6 +24,8 @@ The documentation baseline describes the v0.0.1 API and its current limitations.
   `.msd` files by default.
 - Case-insensitive file extension matching.
 - Support for multiple waveform extensions.
+- Full NSLC trace identification in waveform and StationXML metadata.
+- Preservation of empty location codes and distinction between separate instrument locations.
 
 ### Changed
 
