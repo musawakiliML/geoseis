@@ -1,47 +1,20 @@
 # Dataset Inventory Class
 from collections.abc import Iterable
 from dataclasses import dataclass
+from math import isfinite
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
-from obspy import Stream, read, read_inventory
+from obspy import read, read_inventory
 from obspy.geodetics import gps2dist_azimuth
 
 from geoseis.configs.configs import GeoSeisSettings, logging
+from geoseis.io.coverage import NSLC_COLUMNS, _group_by_nslc, analyze_intervals
 
-# Define a Reusable NSLC constants
-
-NSLC_COLUMNS = [
-    "network",
-    "station",
-    "location",
-    "channel",
-]
-
-# Create Grouping helper function based on the NSLC_COLUMNS for station and channel grouping
-def _group_by_nslc(metadata: pd.DataFrame):
-    """Group trace records by complete seismic source identity."""
-    
-    # Check missing columns and raise ValueError if any are missing
-    missing = set(NSLC_COLUMNS) - set(metadata.columns)
-    
-    if missing:
-        raise ValueError(
-            f"Missing NSLC columns in metadata:{sorted(missing)}"
-        )
-    
-    if metadata[NSLC_COLUMNS].isna().any().any():
-        raise ValueError(
-            "NSLC identifiers must not contain missing values"
-        )
-    
-    return metadata.groupby(NSLC_COLUMNS, sort=True)
 
 # Create aggregation helper function based on the NSLC_COLUMNS
-def _aggregate_metadata(
-    metadata: pd.DataFrame
-) -> pd.DataFrame:
+def _aggregate_metadata(metadata: pd.DataFrame) -> pd.DataFrame:
     """Summarize trace records by seismic source.
 
     Args:
@@ -57,13 +30,14 @@ def _aggregate_metadata(
         sampling_rate=("sampling_rate", "unique"),
         total_samples=("number_of_samples", "sum"),
     )
-    
+
+
 # Create coverage helper function based on the NSLC_COLUMNS
 def _coverage_metadata(
     metadata: pd.DataFrame,
 ) -> pd.DataFrame:
-    """ Return first/last sample bounds and trace counts by NSLC."""
-    
+    """Return first/last sample bounds and trace counts by NSLC."""
+
     return (
         _group_by_nslc(metadata)
         .agg(
@@ -73,6 +47,8 @@ def _coverage_metadata(
         )
         .reset_index()
     )
+
+
 @dataclass
 class StationData:
     """Per-station and all-station size, aggregate, coverage, and gap checks.
@@ -87,7 +63,6 @@ class StationData:
     metadata: pd.DataFrame
     all_metadata: pd.DataFrame
     settings: GeoSeisSettings
-        
 
     def get_size(self) -> pd.Series:
         """Return trace-record counts per station and channel. For Single Station
@@ -102,7 +77,7 @@ class StationData:
 
         Returns:
             pd.DataFrame: Aggregated metadata for each channel
-        """ 
+        """
 
         return _aggregate_metadata(self.metadata)
 
@@ -137,36 +112,50 @@ class StationData:
         Returns:
             pd.DataFrame | pd.Series: Coverage of trace records for all stations
         """
-        
+
         return _coverage_metadata(self.all_metadata)
 
-    def check_gaps(self):
+    def check_gaps(
+        self,
+        *,
+        tolerance_s: float = 0.0,
+    ) -> pd.DataFrame:
         """This fucntions checks the gaps available in the traces records
         Gaps in the data can be identified by analyzing the start and end times of each file,
         as well as the sampling rates and total samples.
 
         Raises:
-            FileNotFoundError: _description_
-            FileNotFoundError: _description_
+            ValueError:
 
         Returns:
             _type_: _description_
         """
 
         # Check Gaps
+        if not isfinite(tolerance_s) or tolerance_s < 0:
+            raise ValueError("tolerance_s must be a non-negative finite number.")
 
-        for channel in sorted(self.metadata["channel"].unique()):
-            files = sorted(
-                self.metadata.loc[self.metadata["channel"] == channel, "file"].unique()
-            )
-            stream = Stream()
+        events, _ = analyze_intervals(self.metadata)
 
-            for file in files:
-                stream += read(self.settings.RAW_DATA_DIR / file)
+        return events.loc[events["duration_s"] > tolerance_s].reset_index(drop=True)
 
-            logging.info("\n%s.%s %s", self.network, self.code, channel)
-            logging.info(stream)
-            logging.info("Gaps: %s", len(stream.get_gaps()))
+    def get_availability(self) -> pd.DataFrame:
+        """Get the availability of the traces records
+
+        Returns:
+            pd.DataFrame: Availability of the traces records
+        """
+        _, availability = analyze_intervals(self.metadata)
+        return availability
+
+    def get_stations_availability(self) -> pd.DataFrame:
+        """Get the availability of the traces records for all stations
+
+        Returns:
+            pd.DataFrame: Availability of the traces records for all stations
+        """
+        _, availability = analyze_intervals(self.all_metadata)
+        return availability
 
 
 @dataclass
@@ -386,17 +375,17 @@ class DatasetInventory:
             Paths inside RAW_DATA_DIR are relative; external
             file paths are absolute.
         """
-        
+
         # Check if file exists
         file_path = Path(file_path).resolve()
         raw_dir = Path(self.settings.RAW_DATA_DIR).resolve()
-        
+
         stored_path = (
             file_path.relative_to(raw_dir)
             if file_path.is_relative_to(raw_dir)
             else file_path
         )
-        
+
         stream = read(file_path, headonly=True)
 
         rows = []

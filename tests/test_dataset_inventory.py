@@ -212,20 +212,61 @@ class TestStationData:
         
         assert set(station.get_stations_coverage()["station"]) == {"STA1", "STA2"}
 
-    def test_check_gaps_reads_only_this_station_files(self, tmp_path, monkeypatch):
-        settings = make_settings(tmp_path)
-        station = make_station(settings, make_metadata())
-        read_paths = []
+    def test_quality_checks_use_metadata_only(
+        self,
+        tmp_path,
+        monkeypatch,
+    ):
+        station = make_station(
+            make_settings(tmp_path),
+            make_metadata(),
+        )
 
-        def read_file(path):
-            read_paths.append(Path(path))
-            return Stream([make_trace(station="STA1")])
+        read_file = Mock(
+            side_effect=AssertionError(
+                "Unexpected waveform read"
+            )
+        )
 
-        monkeypatch.setattr(inventory_module, "read", read_file)
-        station.check_gaps()
+        monkeypatch.setattr(
+            inventory_module,
+            "read",
+            read_file,
+        )
 
-        assert len(read_paths) == 3
-        assert all(path.is_relative_to(settings.RAW_DATA_DIR) for path in read_paths)
+        assert station.check_gaps().empty
+        assert len(station.get_availability()) == 2
+        assert len(station.get_stations_availability()) == 3
+
+        assert (
+            station.get_stations_availability()[
+                "availability_pct"
+            ] == 100
+        ).all()
+
+        read_file.assert_not_called()
+    
+    def test_gap_reporting_tolerance(self, tmp_path):
+
+        metadata = make_metadata()
+
+        metadata.loc[1, "starttime"] += pd.Timedelta(
+            seconds=1
+        )
+
+        station = make_station(
+            make_settings(tmp_path),
+            metadata,
+        )
+
+        assert station.check_gaps().iloc[0]["duration_s"] == 1
+
+        assert station.check_gaps(tolerance_s=1).empty
+
+        assert station.get_availability()["gap_s"].sum() == 1
+
+        with pytest.raises(ValueError, match="tolerance"):
+            station.check_gaps(tolerance_s=-1)
     
     def test_summaries_distinguish_network_and_location(
         self, tmp_path

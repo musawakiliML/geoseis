@@ -45,9 +45,17 @@ with TemporaryDirectory() as directory:
     assert station.get_aggregate().iloc[0]["total_samples"] == 200
     print(station.get_aggregate())
     print(station.get_coverage())
-    station.check_gaps()
+    print(station.check_gaps())
+    print(station.get_availability())
 ```
 
-Expected: two records, 200 samples in total, 10 Hz sampling and one reported gap. The first sample is at 00:00:00 and the last at 00:00:20.9 UTC. The entire bounding interval is not continuous.
+Expected results:
+
+- Two waveform records.
+- 200 samples at 10 Hz.
+- One gap of 1 second.
+- An observed span of 21 seconds.
+- Unique recorded duration of 20 seconds.
+- Recording availability of approximately 95.24%.
 
 All generated files are temporary. This example does not require external data or a StationXML response.

@@ -59,20 +59,108 @@ NSLC MultiIndex.
 Coverage tables store NSLC identifiers as ordinary
 DataFrame columns.
 
-## Coverage versus availability
+## Gaps and overlaps
 
-Recording start and end times represent bounding
-intervals. They do not establish uninterrupted recording.
-
-Gaps may occur within those intervals, while overlapping
-records can inflate sample counts.
+GeoSeis detects temporal discontinuities using waveform
+headers without loading decoded waveform samples.
 
 ```python
-station.check_gaps()
+events = station.check_gaps()
+
+print(events)
+
+gaps = events[events["kind"] == "gap"]
+overlaps = events[events["kind"] == "overlap"]
 ```
 
-The current gap-checking method logs gap and overlap
-counts and returns None. Structured gap and recording
-availability analysis will be introduced separately.
+Recording intervals are grouped by full NSLC identity.
+
+Each trace is represented as a half-open interval:
+
+`[starttime, starttime + number_of_samples / sampling_rate)`
+
+The endpoint is exclusive, unlike the last sample
+timestamp returned by waveform coverage summaries.
+
+### Result schema
+
+| Column | Description |
+| --- | --- |
+| `network` | Network code. |
+| `station` | Station code. |
+| `location` | Location code. |
+| `channel` | Channel code. |
+| `kind` | Gap or overlap. |
+| `start` | Beginning of the discontinuity in UTC. |
+| `end` | Exclusive end of the discontinuity in UTC. |
+| `duration_s` | Duration in seconds. |
+
+An empty DataFrame indicates no reported discontinuities.
+
+### Timing tolerance
+
+```python
+events = station.check_gaps(tolerance_s=1e-6)
+```
+
+This excludes events of one microsecond or less
+from the returned report.
+
+The tolerance does not modify availability calculations.
+
+## Waveform availability
+
+GeoSeis calculates waveform availability using unique
+recorded duration within each channel's observed span.
+
+```python
+availability = station.get_availability()
+
+print(
+    availability[
+        ["channel", "availability_pct"]
+    ]
+)
+```
+
+### Dataset-wide availability
+
+```python
+all_availability = station.get_stations_availability()
+
+print(all_availability)
+```
+
+### Availability metrics
+
+| Column | Description |
+| --- | --- |
+| `start` | First recorded sample timestamp. |
+| `end` | Exclusive endpoint of the observed span. |
+| `span_s` | Total observed recording span. |
+| `covered_s` | Unique recorded duration. |
+| `gap_s` | Missing duration within the observed span. |
+| `overlap_s` | Redundant recorded duration. |
+| `gap_count` | Number of gap events. |
+| `overlap_count` | Number of overlap events. |
+| `availability_pct` | Percentage of the observed span covered. |
+
+Repeated overlaps contribute repeatedly to redundant duration.
+
+Availability counts include all detected events
+regardless of the gap-reporting tolerance.
+
+Zero-sample records contribute no coverage.
+Groups containing only zero-sample records are omitted.
+
+!!! warning "Interpretation"
+    Availability is measured within each channel's
+    observed recording span.
+
+    Missing periods before or after that span and
+    entirely absent channels are not measured.
+
+    High availability does not establish signal quality,
+    instrument health or clock accuracy.
 
 See the [StationData reference](../reference/station-data.md).

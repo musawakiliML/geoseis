@@ -19,12 +19,18 @@ stations = inventory.build_stations()
 for key, station in stations.items():
     print(key)
     print(station.get_aggregate())
-    station.check_gaps()
+    print(station.check_gaps())
+    print(station.get_availability())
 
 channels = inventory.build_channels()
 print(channels.get_info())
 ```
 
-Use the actual file extension and directory structure of your copy. Start with a small subset of files because current inventory and gap functions load waveform samples. Inspect the metadata and check time zones before comparing seismic and DAS recordings.
+Inventory and availability analysis operate on trace
+headers without decoding waveform samples.
+
+Disk I/O is still required during initial file inspection.
+Header-based analysis does not validate individual
+waveform sample values.
 
 Future case studies will extend this workflow to data quality, response correction and spectral analysis, then assess transfer to Ruapehu. These are not implemented in the current release.

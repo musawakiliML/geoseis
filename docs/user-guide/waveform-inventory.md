@@ -169,10 +169,12 @@ Multiple waveform records may share the same NSLC
 identity while having different recording intervals.
 
 !!! warning "Current limitations"
-    Station summaries group by full NSLC. Recording
-    time bounds do not establish continuous recording
-    or sample-level signal quality. Use full NSLC metadata when
-    distinguishing seismic sources until those
-    methods are updated.
+    Station summaries group records by full NSLC identity.
+
+    Recording bounds alone do not establish uninterrupted
+    recording or signal quality.
+
+    See [station summaries](../user-guide/station-summaries.md)
+    for header-based gap and availability analysis.
 
 See [DatasetInventory](../reference/dataset-inventory.md).

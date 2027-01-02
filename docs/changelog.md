@@ -26,6 +26,11 @@ The documentation baseline describes the v0.0.1 API and its current limitations.
 - Support for multiple waveform extensions.
 - Full NSLC trace identification in waveform and StationXML metadata.
 - Preservation of empty location codes and distinction between separate instrument locations.
+- Structured header-based gap and overlap detection.
+- Observed-span recording availability per NSLC.
+- Dataset-wide waveform availability summaries.
+- Configurable gap and overlap reporting tolerance.
+- Validation of sample counts and sampling rates during interval analysis.
 
 ### Changed
 
@@ -36,13 +41,11 @@ The documentation baseline describes the v0.0.1 API and its current limitations.
 - Added support for external waveform file paths.
 - Improved handling of missing MiniSEED encoding metadata.
 - Enforced a consistent DataFrame schema for empty waveform inventories.
-- Refactored station and dataset-wide summaries
-  to group by full NSLC identity.
-- Centralized aggregation and coverage logic
-  using reusable helper functions.
-- Standardized coverage column names: `starts`
-  is now `start`.
-- Added validation for missing NSLC columns
-  and null identifiers before aggregation.
-- Clarified the distinction between trace-record
-  counts and unique waveform files.
+- Refactored station and dataset-wide summaries to group by full NSLC identity.
+- Centralized aggregation and coverage logic using reusable helper functions.
+- Standardized coverage column names: `starts` is now `start`.
+- Added validation for missing NSLC columns and null identifiers before aggregation.
+- Clarified the distinction between trace-record counts and unique waveform files.
+- Replaced full waveform reads during gap detection with metadata-only interval analysis.
+- Changed `check_gaps()` to return a structured DataFrame.
+- Centralized NSLC grouping and interval-analysis logic.
