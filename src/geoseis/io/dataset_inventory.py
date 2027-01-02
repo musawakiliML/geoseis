@@ -145,7 +145,7 @@ class StationData:
         Returns:
             pd.DataFrame: Availability of the traces records
         """
-        availability, _ = analyze_intervals(self.metadata)
+        _, availability = analyze_intervals(self.metadata)
         return availability
 
     def get_stations_availability(self) -> pd.DataFrame:
@@ -154,7 +154,7 @@ class StationData:
         Returns:
             pd.DataFrame: Availability of the traces records for all stations
         """
-        availability, _ = analyze_intervals(self.all_metadata)
+        _, availability = analyze_intervals(self.all_metadata)
         return availability
 
 
